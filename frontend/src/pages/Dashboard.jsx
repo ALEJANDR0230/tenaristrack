@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useFetch } from '../hooks.js';
 import Twin from '../components/Twin.jsx';
-import { Tag, Err } from '../components/ui.jsx';
+import { Tag, Err, Leyenda } from '../components/ui.jsx';
+
+const OCUPACION = [
+  { nombre: 'ROJO', color: 'alta', texto: 'ocupación mayor a 75 %.' },
+  { nombre: 'AMARILLO', color: 'media', texto: 'ocupación mayor a 60 %.' },
+  { nombre: 'VERDE', color: 'baja', texto: 'ocupación de 60 % o menos.' }
+];
 
 export default function Dashboard() {
   const kpis = useFetch('/dashboard/kpis', 10000);
@@ -30,6 +36,7 @@ export default function Dashboard() {
         <div className="kpi"><b>{k ? k.inventario_total.toLocaleString() : '—'}</b><span>Tubos en inventario</span></div>
         <div className="kpi"><b>{k?.incidencias_abiertas ?? '—'}</b><span>Incidencias abiertas</span></div>
       </div>
+      <Leyenda titulo="NOMENCLATURA DEL MAPA (OCUPACIÓN DE CADA NODO)" items={OCUPACION} />
       <div className="twin">
         <Twin nodos={nodos.data || []} rutas={rutas.data || []} embarques={embarques.data || []} sel={sel} onSelect={setSel} />
         <aside className="side">

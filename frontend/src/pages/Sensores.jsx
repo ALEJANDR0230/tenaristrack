@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useFetch } from '../hooks.js';
 import { nivel } from '../roles.js';
-import { Err, fecha } from '../components/ui.jsx';
+import { Err, fecha, TituloTabla, Paginacion, usePaginacion } from '../components/ui.jsx';
 
 function Tarjeta({ s, puedeRegistrar, onSaved, onError }) {
   const [valor, setValor] = useState('');
@@ -37,15 +37,18 @@ function Tarjeta({ s, puedeRegistrar, onSaved, onError }) {
 export default function Sensores({ user }) {
   const sensores = useFetch('/sensores', 5000);
   const [aviso, setAviso] = useState('');
+  const pag = usePaginacion(sensores.data || [], 6);
   return (
     <section>
+      <TituloTabla>Sensores y lecturas</TituloTabla>
       <Err msg={sensores.error} />
       {aviso && <p className="aviso" role="status">{aviso}</p>}
       <div className="grid2">
-        {(sensores.data || []).map((s) => (
+        {pag.visibles.map((s) => (
           <Tarjeta key={s.id} s={s} puedeRegistrar={nivel(user.rol) >= 2} onSaved={sensores.reload} onError={setAviso} />
         ))}
       </div>
+      <Paginacion p={pag} opciones={[6, 12, 24]} etiqueta="sensores" />
     </section>
   );
 }

@@ -157,6 +157,8 @@ CREATE TABLE incidencias (
   descripcion    TEXT NULL,
   prioridad      ENUM('baja','media','alta') NOT NULL DEFAULT 'media',
   estado         ENUM('abierta','en_atencion','resuelta') NOT NULL DEFAULT 'abierta',
+  area           ENUM('Demanda','Almacenes','Transporte','Comercio Exterior','Desarrollo')
+                 NOT NULL DEFAULT 'Desarrollo',        -- área responsable de resolverla
   nodo_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
   embarque_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
   reportada_por CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
@@ -167,7 +169,8 @@ CREATE TABLE incidencias (
   CONSTRAINT fk_inc_emb   FOREIGN KEY (embarque_id)   REFERENCES embarques(id),
   CONSTRAINT fk_inc_rep   FOREIGN KEY (reportada_por) REFERENCES usuarios(id),
   CONSTRAINT fk_inc_asig  FOREIGN KEY (asignada_a)    REFERENCES usuarios(id),
-  INDEX idx_inc_estado_prio (estado, prioridad)
+  INDEX idx_inc_estado_prio (estado, prioridad),
+  INDEX idx_inc_area (area)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

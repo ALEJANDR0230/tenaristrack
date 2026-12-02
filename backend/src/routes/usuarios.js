@@ -25,11 +25,15 @@ router.post('/', soloRoles('administrador'), ah(async (req, res) => {
   if (password.length < 8) throw httpError(400, 'La contraseña debe tener al menos 8 caracteres');
   const correo = texto(b.correo, 'correo', 120).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) throw httpError(400, 'El correo no tiene un formato válido');
+  const rol = opcion(b.rol, ROLES, 'rol');
+  if ((rol === 'operador' || rol === 'coordinador') && !b.area) {
+    throw httpError(400, 'El área es obligatoria para operadores y coordinadores: define qué incidencias pueden resolver');
+  }
   const hash = await bcrypt.hash(password, 12);
   const id = nuevoId();
   try {
     await pool.query('INSERT INTO usuarios (id, nombre, correo, password_hash, rol, area) VALUES (?,?,?,?,?,?)',
-      [id, texto(b.nombre, 'nombre', 100), correo, hash, opcion(b.rol, ROLES, 'rol'),
+      [id, texto(b.nombre, 'nombre', 100), correo, hash, rol,
        b.area ? opcion(b.area, AREAS, 'area') : null]);
     res.status(201).json({ id });
   } catch (e) {

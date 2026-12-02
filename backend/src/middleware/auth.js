@@ -4,6 +4,8 @@ import { httpError } from '../utils.js';
 // Jerarquía definida en el diagrama de casos de uso: cada rol incluye los permisos del anterior
 export const NIVEL = { consulta: 1, operador: 2, coordinador: 3, product_owner: 4, administrador: 4 };
 
+export const nivelDe = (rol) => NIVEL[rol] || 0;
+
 export function autenticar(req, res, next) {
   const h = req.headers.authorization || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;

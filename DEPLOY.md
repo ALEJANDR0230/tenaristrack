@@ -69,6 +69,14 @@ Respaldo diario automático (cron del servidor, 02:00):
 `0 2 * * * cd /ruta/tenaristrack && ./scripts/backup.sh >> respaldos/backup.log 2>&1`
 Copia la carpeta `respaldos/` fuera del servidor. Ejecuta `probar-recuperacion.sh` al menos una vez por Sprint.
 
+## Actualizar una base ya creada (incidencias por área)
+Si tu base se creó con una versión anterior, agrega la columna de área antes de usar la versión nueva:
+```bash
+docker compose exec -T db sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" tenaristrack' < database/migracion_incidencias_area.sql
+# sin Docker:  mysql -u USUARIO -p NOMBRE_BD < database/migracion_incidencias_area.sql
+```
+En bases nuevas no hace falta: `esquema.sql` ya la incluye.
+
 ## Actualizar a una versión nueva
 ```bash
 git pull   # o copia los archivos nuevos
@@ -81,10 +89,11 @@ Los datos viven en el volumen `db_data`: reconstruir la imagen no los borra. Haz
 | Riesgo / requisito | Control en el proyecto |
 |---|---|
 | Base **no incremental** (seguridad) | Todas las claves primarias son UUID v4 `CHAR(36)`; no hay `AUTO_INCREMENT`. El folio del embarque (`EMB-XXXXXXXX`) es aleatorio, no un contador. Los ids recibidos se validan como UUID (400 si no lo son). |
-| R06 · Acceso y seguridad (RNF-03) | Contraseñas con bcrypt (costo 12 en altas nuevas); token JWT de 8 h con algoritmo fijo HS256; roles jerárquicos en cada ruta; límite de 10 intentos de login por 15 min; mismo mensaje y tiempo parecido si el correo no existe; consultas SQL parametrizadas. |
+| R06 · Acceso y seguridad (RNF-03) | Contraseñas con bcrypt (costo 12 en altas nuevas); token JWT de 8 h con algoritmo fijo HS256; roles jerárquicos en cada ruta; **bloqueo de 15 minutos tras 3 intentos fallidos** por correo (cuenta solo los fallidos y se reinicia con un acceso correcto; la respuesta indica cuántos intentos quedan); mismo mensaje y tiempo parecido si el correo no existe; consultas SQL parametrizadas. |
 | R06 · Navegador | Política de seguridad (CSP) estricta sin recursos externos (la fuente Merriweather se incluye en la aplicación), HSTS, `nosniff`, sin `X-Powered-By`, CORS cerrado salvo que se configure `CORS_ORIGIN`. |
 | Secretos | En producción la API **no arranca** con un `JWT_SECRET` de menos de 32 caracteres. `.env` no se incluye en el paquete ni en Git. `npm run seed` se niega a ejecutarse en producción. |
 | R01 · Datos simulados identificados | Con `DEMO_MODE=true` la interfaz muestra «Datos simulados con fines académicos». En producción no se cargan datos de demostración. |
+| Gestión de riesgos por área | Cada incidencia tiene un **área responsable** (Demanda, Almacenes, Transporte, Comercio Exterior o Desarrollo). Solo usuarios de esa área pueden atenderla o resolverla (el servidor responde 403 si no lo son); administrador y product owner supervisan todas. Cambiar prioridad o asignar exige además ser coordinador o superior. Operadores y coordinadores deben tener un área al crearse. |
 | R10 · Consistencia de datos | Validaciones de estados, cantidades y relaciones; nodos, productos y usuarios inexistentes devuelven un error claro (ya no un 500); el cambio a «entregado» es transaccional y avisa si el inventario del origen no alcanza. |
 | R11 · Alertas | Una lectura fuera de umbral abre una incidencia de prioridad alta y no la duplica mientras haya una abierta. |
 | R08 · Pérdida de datos | Scripts de respaldo, restauración y **prueba de recuperación**; volumen persistente de MySQL. |

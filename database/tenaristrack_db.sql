@@ -156,6 +156,8 @@ CREATE TABLE incidencias (
   descripcion    TEXT NULL,
   prioridad      ENUM('baja','media','alta') NOT NULL DEFAULT 'media',
   estado         ENUM('abierta','en_atencion','resuelta') NOT NULL DEFAULT 'abierta',
+  area           ENUM('Demanda','Almacenes','Transporte','Comercio Exterior','Desarrollo')
+                 NOT NULL DEFAULT 'Desarrollo',        -- área responsable de resolverla
   nodo_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
   embarque_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
   reportada_por CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
@@ -166,7 +168,8 @@ CREATE TABLE incidencias (
   CONSTRAINT fk_inc_emb   FOREIGN KEY (embarque_id)   REFERENCES embarques(id),
   CONSTRAINT fk_inc_rep   FOREIGN KEY (reportada_por) REFERENCES usuarios(id),
   CONSTRAINT fk_inc_asig  FOREIGN KEY (asignada_a)    REFERENCES usuarios(id),
-  INDEX idx_inc_estado_prio (estado, prioridad)
+  INDEX idx_inc_estado_prio (estado, prioridad),
+  INDEX idx_inc_area (area)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -293,13 +296,16 @@ SELECT s.id, v.valor FROM (
   SELECT 'GPS camión EMB-1022',64.0 UNION ALL SELECT 'GPS camión EMB-1022',61.5
 ) v JOIN sensores s ON s.nombre = v.n;
 
-INSERT INTO incidencias (titulo, descripcion, prioridad, estado, nodo_id, embarque_id, reportada_por, asignada_a) VALUES
- ('Retraso en EMB-1023: falla en tractocamión','Unidad detenida; se requiere sustitución.','alta','abierta',
+INSERT INTO incidencias (titulo, descripcion, prioridad, estado, area, nodo_id, embarque_id, reportada_por, asignada_a) VALUES
+ ('Retraso en EMB-1023: falla en tractocamión','Unidad detenida; se requiere sustitución.','alta','abierta','Transporte',
    (SELECT id FROM nodos WHERE codigo='T3'),(SELECT id FROM embarques WHERE folio='EMB-1023'),
    (SELECT id FROM usuarios WHERE correo='almacenes@tenaristrack.mx'),(SELECT id FROM usuarios WHERE correo='transporte@tenaristrack.mx')),
- ('Congestión en Patio A: ocupación 77%','Reubicar inventario hacia Patio B.','media','en_atencion',
+ ('Congestión en Patio A: ocupación 77%','Reubicar inventario hacia Patio B.','media','en_atencion','Almacenes',
    (SELECT id FROM nodos WHERE codigo='PA'),NULL,
-   (SELECT id FROM usuarios WHERE correo='almacenes@tenaristrack.mx'),(SELECT id FROM usuarios WHERE correo='transporte@tenaristrack.mx')),
- ('Documentación pendiente en aduana EMB-1024','Falta pedimento firmado.','media','abierta',
+   (SELECT id FROM usuarios WHERE correo='almacenes@tenaristrack.mx'),(SELECT id FROM usuarios WHERE correo='almacenes@tenaristrack.mx')),
+ ('Documentación pendiente en aduana EMB-1024','Falta pedimento firmado.','media','abierta','Comercio Exterior',
    (SELECT id FROM nodos WHERE codigo='PV'),(SELECT id FROM embarques WHERE folio='EMB-1024'),
-   (SELECT id FROM usuarios WHERE correo='transporte@tenaristrack.mx'),(SELECT id FROM usuarios WHERE correo='transporte@tenaristrack.mx'));
+   (SELECT id FROM usuarios WHERE correo='transporte@tenaristrack.mx'),NULL),
+ ('Diferencia de inventario en Tamsa 2','El conteo físico no coincide con el sistema.','baja','abierta','Almacenes',
+   (SELECT id FROM nodos WHERE codigo='T2'),NULL,
+   (SELECT id FROM usuarios WHERE correo='almacenes@tenaristrack.mx'),NULL);

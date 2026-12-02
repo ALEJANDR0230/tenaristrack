@@ -39,9 +39,10 @@ router.post('/:id/lecturas', minNivel(2), ah(async (req, res) => {
       "SELECT id FROM incidencias WHERE titulo = ? AND estado <> 'resuelta' LIMIT 1", [titulo]);
     if (!abierta) {
       await pool.query(
-        `INSERT INTO incidencias (id, titulo, descripcion, prioridad, nodo_id, embarque_id, reportada_por)
-         VALUES (?, ?, ?, 'alta', ?, ?, ?)`,
-        [nuevoId(), titulo, `Valor ${valor} ${s.unidad} fuera del rango permitido.`, s.nodo_id, s.embarque_id, req.user.id]);
+        `INSERT INTO incidencias (id, titulo, descripcion, prioridad, area, nodo_id, embarque_id, reportada_por)
+         VALUES (?, ?, ?, 'alta', ?, ?, ?, ?)`,
+        // Un GPS de unidad en tránsito es asunto de Transporte; temperatura, vibración y humedad, de Almacenes
+        [nuevoId(), titulo, `Valor ${valor} ${s.unidad} fuera del rango permitido.`, s.tipo === 'gps' ? 'Transporte' : 'Almacenes', s.nodo_id, s.embarque_id, req.user.id]);
       alerta = true;
     }
   }

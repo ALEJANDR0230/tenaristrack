@@ -18,6 +18,7 @@ export function entero(valor, nombre, min = 1, max = 2147483647) {
 }
 
 // ---- Identificadores no secuenciales (UUID v4) ----
+export const AREAS = ['Demanda', 'Almacenes', 'Transporte', 'Comercio Exterior', 'Desarrollo'];
 export const nuevoId = () => randomUUID();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function uuid(valor, nombre) {

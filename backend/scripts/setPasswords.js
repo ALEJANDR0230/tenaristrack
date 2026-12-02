@@ -10,6 +10,6 @@ if (process.env.NODE_ENV === 'production') {
 }
 const pass = process.env.DEMO_PASSWORD || 'Tenaris2026!';
 const hash = await bcrypt.hash(pass, 10);
-const [r] = await pool.query("UPDATE usuarios SET password_hash = ? WHERE password_hash LIKE '%REEMPLA%'", [hash]);
+const [r] = await pool.query("UPDATE usuarios SET password_hash = ? WHERE password_hash LIKE '$2b$10$REEMPLAZAR%'", [hash]);
 console.log(`Contraseña de ejemplo asignada a ${r.affectedRows} usuarios de demostración: ${pass}`);
 await pool.end();

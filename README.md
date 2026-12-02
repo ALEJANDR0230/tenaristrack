@@ -93,3 +93,12 @@ Todos los `:id` son UUID; un valor que no lo sea responde 400.
 ## Notas
 - Las lecturas de sensores se registran manualmente desde la interfaz. Para sensores reales, el dispositivo (o un gateway) debe llamar a `POST /api/sensores/:id/lecturas` con un token válido.
 - Antes de desplegar, cambia `JWT_SECRET`, las contraseñas de ejemplo y restringe `CORS_ORIGIN`.
+
+
+## Reglas de uso (interfaz)
+- **Inicio de sesión:** tras **3 intentos fallidos** con el mismo correo, el acceso se bloquea **15 minutos**.
+- **Gestión de riesgos (Incidencias):** cada incidencia tiene un área responsable; **solo esa área puede atenderla o resolverla**
+  (el transportista no puede resolver un problema de inventario). Administrador y product owner supervisan todas las áreas.
+  Hay una nomenclatura de colores de prioridad: rojo = alta, amarillo = media, verde = baja.
+- **Tablas:** todas tienen título y paginación; el usuario elige cuántos registros ver por página.
+- Regla por área: las incidencias creadas por una alerta de sensor van a *Transporte* (GPS) o a *Almacenes* (temperatura, vibración, humedad).

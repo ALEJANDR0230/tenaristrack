@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useFetch } from '../hooks.js';
 import { nivel } from '../roles.js';
-import { ESTADO, Tag, Err, fecha } from '../components/ui.jsx';
+import { ESTADO, Tag, Err, fecha, TituloTabla, Paginacion, usePaginacion } from '../components/ui.jsx';
 
 const VACIO = { nodo_origen_id: '', nodo_destino_id: '', producto_id: '', cantidad_tubos: '', eta: '' };
 
@@ -14,6 +14,7 @@ export default function Embarques({ user }) {
   const [form, setForm] = useState(VACIO);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
+  const pag = usePaginacion(lista.data || [], 10);
   const puedeEditar = nivel(user.rol) >= 3;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -37,9 +38,10 @@ export default function Embarques({ user }) {
 
   return (
     <section>
+      <TituloTabla>Lista de embarques</TituloTabla>
       <div className="tools">
         <label>Estado
-          <select value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+          <select value={filtro} onChange={(e) => { setFiltro(e.target.value); pag.setPagina(1); }}>
             <option value="">Todos</option>
             {Object.entries(ESTADO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
@@ -51,7 +53,7 @@ export default function Embarques({ user }) {
         <table>
           <thead><tr><th>Folio</th><th>Origen</th><th>Destino</th><th>Producto</th><th>Tubos</th><th>Avance</th><th>ETA</th><th>Estado</th></tr></thead>
           <tbody>
-            {(lista.data || []).map((e) => (
+            {pag.visibles.map((e) => (
               <tr key={e.id}>
                 <td>{e.folio}</td><td>{e.origen}</td><td>{e.destino}</td><td>{e.producto}</td>
                 <td>{e.cantidad_tubos}</td>
@@ -69,6 +71,7 @@ export default function Embarques({ user }) {
           </tbody>
         </table>
       </div>
+      <Paginacion p={pag} etiqueta="embarques" />
 
       {puedeEditar && (
         <form className="form" onSubmit={crear}>
